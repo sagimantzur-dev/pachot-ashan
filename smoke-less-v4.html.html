@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>פחות עשן</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #222;
+  --border: #2e2e2e;
+  --text: #f0f0f0;
+  --muted: #666;
+  --dim: #444;
+  --cig: #c8a96e;
+  --cig-dim: #3d3020;
+  --elec: #7eb8d4;
+  --elec-dim: #1a2e3d;
+  --weed: #5a9e6f;
+  --weed-dim: #1a3324;
+  --accent: #e8e8e8;
+  --danger: #c0392b;
+  --danger-dim: #3d1010;
+  --success: #27ae60;
+  --success-dim: #0d2e1a;
+  --warn: #e67e22;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; direction: rtl; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* NAV */
+.nav { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.nav-btn { flex: 1; padding: 12px 4px; background: none; border: none; color: var(--muted); font-family: 'Heebo', sans-serif; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color 0.2s; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn svg { width: 19px; height: 19px; }
+
+/* PAGES */
+.page { display: none; flex: 1; padding: 16px 16px 90px; }
+.page.active { display: block; }
+.page-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+.page-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+/* ===== HOME - REDESIGNED ===== */
+
+/* Status pill */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 30px; padding: 7px 14px; margin-bottom: 20px;
+  font-size: 12px; color: var(--muted);
+}
+.status-pill .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.status-pill .dot.baseline { background: var(--cig); animation: pulse 2s infinite; }
+.status-pill .dot.on { background: var(--success); }
+.status-pill strong { color: var(--text); font-weight: 600; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+/* BIG TIMER */
+.big-timer-wrap {
+  text-align: center; padding: 28px 20px 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 14px;
+}
+.big-timer-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.5px; }
+.big-timer { font-size: 64px; font-weight: 900; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.big-timer.good { color: var(--success); }
+.big-timer.warn { color: var(--warn); }
+.big-timer.over { color: var(--danger); }
+.big-timer-sub { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; min-height: 20px; }
+.big-timer-sub strong { color: var(--text); font-weight: 500; }
+
+/* TODAY SUMMARY ROW */
+.today-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px; margin-bottom: 14px;
+}
+.today-pill {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 8px; text-align: center;
+}
+.today-pill.cig { border-color: var(--cig-dim); }
+.today-pill.elec { border-color: var(--elec-dim); }
+.today-pill.weed { border-color: var(--weed-dim); }
+.today-pill.goal-ok { border-color: var(--success); background: var(--success-dim); }
+.today-pill.goal-over { border-color: var(--danger); background: var(--danger-dim); }
+.today-pill-num { font-size: 26px; font-weight: 900; line-height: 1; }
+.today-pill.cig .today-pill-num { color: var(--cig); }
+.today-pill.elec .today-pill-num { color: var(--elec); }
+.today-pill.weed .today-pill-num { color: var(--weed); }
+.today-pill.goal-ok .today-pill-num { color: var(--success); }
+.today-pill.goal-over .today-pill-num { color: var(--danger); }
+.today-pill-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.today-pill-target { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.prog-mini { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; margin-top: 6px; }
+.prog-mini-fill { height: 100%; border-radius: 1px; }
+.prog-mini-fill.cig { background: var(--cig); }
+.prog-mini-fill.elec { background: var(--elec); }
+.prog-mini-fill.weed { background: var(--weed); }
+.prog-mini-fill.ok { background: var(--success); }
+.prog-mini-fill.over { background: var(--danger); }
+
+/* PUFFS ROW */
+.puffs-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.puffs-label { font-size: 12px; color: var(--muted); }
+.puffs-val { font-size: 15px; font-weight: 700; }
+.puffs-saved { font-size: 12px; color: var(--success); font-weight: 600; }
+
+/* LOG BUTTONS */
+.log-area { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.log-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 8px; cursor: pointer;
+  text-align: center; transition: all 0.12s; position: relative; overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+}
+.log-btn.cig { border-color: var(--cig-dim); }
+.log-btn.elec { border-color: var(--elec-dim); }
+.log-btn.weed { border-color: var(--weed-dim); }
+.log-btn:active { transform: scale(0.94); }
+.log-btn .type-icon { font-size: 28px; display: block; margin-bottom: 5px; }
+.log-btn .type-name { font-size: 13px; font-weight: 700; }
+.log-btn.cig .type-name { color: var(--cig); }
+.log-btn.elec .type-name { color: var(--elec); }
+.log-btn.weed .type-name { color: var(--weed); }
+.log-btn .type-since { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.07); transform: scale(0); animation: ripple-anim 0.5s linear; pointer-events: none; }
+@keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+/* UNDO */
+.undo-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; opacity: 0; transition: opacity 0.2s; pointer-events: none; height: 0; overflow: hidden; margin-bottom: 0; }
+.undo-bar.visible { opacity: 1; pointer-events: all; height: auto; margin-bottom: 14px; }
+.undo-text { font-size: 13px; color: var(--muted); }
+.undo-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; color: var(--cig); font-family: 'Heebo', sans-serif; font-size: 12px; cursor: pointer; }
+
+/* STREAK */
+.streak-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.streak-num { font-size: 44px; font-weight: 900; line-height: 1; color: var(--accent); }
+.streak-info-title { font-size: 14px; font-weight: 600; }
+.streak-info-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* BASELINE SKIP */
+.baseline-skip { display: none; width: 100%; background: none; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 10px; color: var(--muted); font-family: 'Heebo', sans-serif; font-size: 13px; cursor: pointer; margin-bottom: 14px; transition: all 0.15s; }
+.baseline-skip.visible { display: block; }
+
+/* FRICTION OVERLAY */
+.friction-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 50; display: none; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.friction-overlay.show { display: flex; }
+.friction-sheet {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 24px 20px 36px; width: 100%; max-width: 480px;
+  animation: slideup 0.25s ease;
+}
+@keyframes slideup { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.friction-icon { font-size: 40px; text-align: center; margin-bottom: 12px; }
+.friction-title { font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+.friction-sub { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 6px; line-height: 1.5; }
+.friction-time { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+.friction-time strong { color: var(--text); }
+.friction-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.friction-yes { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; color: var(--text); font-family: 'Heebo', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.15s; }
+.friction-wait { background: var(--success); border: none; border-radius: var(--radius-sm); padding: 14px; color: #fff; font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+.friction-wait:active { opacity: 0.85; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--surface); border: 1px solid var(--border); border-radius: 30px; padding: 9px 20px; font-size: 13px; color: var(--text); z-index: 100; opacity: 0; transition: all 0.2s; white-space: nowrap; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* JOURNEY */
+.journey-progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+.journey-progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.journey-progress-label span:last-child { font-weight: 700; color: var(--success); }
+.journey-prog { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+.journey-prog-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--cig), var(--weed)); transition: width 0.6s ease; }
+.journey-days-label { font-size: 11px; color: var(--muted); text-align: center; }
+.phase-cards { display: flex; flex-direction: column; gap: 8px; }
+.phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; position: relative; overflow: hidden; }
+.phase-card.completed { border-color: var(--success); opacity: 0.65; }
+.phase-card.current { border-color: var(--accent); }
+.phase-card.upcoming { opacity: 0.4; }
+.phase-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.phase-card-name { font-size: 14px; font-weight: 700; }
+.phase-card-days { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.phase-status { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; flex-shrink: 0; }
+.phase-status.done { background: var(--success-dim); color: var(--success); }
+.phase-status.now { background: #2a2a1a; color: #d4c060; }
+.phase-status.next { background: var(--surface2); color: var(--muted); }
+.phase-targets { display: flex; gap: 6px; flex-wrap: wrap; }
+.phase-target-pill { font-size: 11px; padding: 3px 9px; border-radius: 20px; }
+.phase-target-pill.cig-pill { background: var(--cig-dim); color: var(--cig); }
+.phase-target-pill.elec-pill { background: var(--elec-dim); color: var(--elec); }
+.phase-target-pill.weed-pill { background: var(--weed-dim); color: var(--weed); }
+.phase-card-tip { font-size: 12px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); line-height: 1.5; }
+.current-indicator { position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* STATS */
+.week-chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.section-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+.chart-legend { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.bars-wrap { position: relative; }
+.bars { display: flex; gap: 4px; align-items: flex-end; height: 90px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.bar-trio { display: flex; gap: 1px; align-items: flex-end; width: 100%; height: 76px; }
+.bar { flex: 1; border-radius: 2px 2px 0 0; min-height: 2px; }
+.bar.cig-bar { background: var(--cig); opacity: 0.8; }
+.bar.elec-bar { background: var(--elec); opacity: 0.8; }
+.bar.weed-bar { background: var(--weed); opacity: 0.8; }
+.bar-day { font-size: 10px; color: var(--dim); margin-top: 4px; }
+.bar-day.today { color: var(--text); font-weight: 700; }
+
+/* PUFFS CHART */
+.puffs-chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.puffs-bars { display: flex; gap: 4px; align-items: flex-end; height: 70px; margin-top: 8px; }
+.puffs-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.puffs-bar { width: 100%; border-radius: 2px 2px 0 0; min-height: 2px; background: var(--accent); opacity: 0.6; transition: opacity 0.2s; }
+.puffs-bar.today-bar { background: var(--success); opacity: 1; }
+.puffs-bar.over-bar { background: var(--danger); opacity: 1; }
+.puffs-target-line { position: absolute; left: 0; right: 0; height: 1px; background: var(--success); opacity: 0.4; pointer-events: none; }
+
+.stat-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.stat-row-label { font-size: 13px; color: var(--muted); }
+.stat-row-val { font-size: 15px; font-weight: 700; }
+.insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.insight-title { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.insight-row { display: flex; align-items: center; padding: 4px 0; gap: 8px; }
+.insight-hour { font-size: 12px; color: var(--muted); min-width: 60px; }
+.insight-bar-wrap { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.insight-bar-fill { height: 100%; border-radius: 3px; background: var(--cig); }
+.insight-count { font-size: 11px; color: var(--muted); min-width: 16px; text-align: left; }
+
+/* SETTINGS */
+.settings-section { margin-bottom: 20px; }
+.settings-section-title { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding: 0 2px; }
+.setting-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.setting-row-label { font-size: 14px; }
+.setting-row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.setting-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; color: var(--text); font-family: 'Heebo', sans-serif; font-size: 14px; width: 64px; text-align: center; }
+.setting-input:focus { outline: none; border-color: var(--muted); }
+.reset-btn { width: 100%; background: none; border: 1px solid var(--danger-dim); border-radius: var(--radius-sm); padding: 13px; color: var(--danger); font-family: 'Heebo', sans-serif; font-size: 14px; cursor: pointer; }
+
+/* ONBOARD */
+.onboard { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; overflow-y: auto; }
+.onboard-logo { font-size: 48px; margin-bottom: 16px; text-align: center; }
+.onboard h1 { font-size: 28px; font-weight: 900; text-align: center; margin-bottom: 6px; }
+.onboard p { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.6; margin-bottom: 28px; }
+.onboard-form { width: 100%; max-width: 360px; }
+.onboard-label { font-size: 13px; color: var(--muted); margin-bottom: 5px; display: block; }
+.onboard-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; color: var(--text); font-family: 'Heebo', sans-serif; font-size: 16px; margin-bottom: 12px; }
+.onboard-input:focus { outline: none; border-color: var(--muted); }
+.onboard-start { width: 100%; background: var(--text); border: none; border-radius: var(--radius-sm); padding: 15px; color: var(--bg); font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- ONBOARD -->
+<div class="onboard" id="onboard">
+  <div class="onboard-logo">🌿</div>
+  <h1>פחות עשן</h1>
+  <p>21 יום. תוכנית ברורה.<br>יעד שאפשר לחיות איתו.</p>
+  <div class="onboard-form">
+    <label class="onboard-label">סיגריות ביום עכשיו</label>
+    <input class="onboard-input" type="number" id="ob-cig" placeholder="5" min="0" max="60">
+    <label class="onboard-label">ג'וינטים ביום עכשיו</label>
+    <input class="onboard-input" type="number" id="ob-weed" placeholder="11" min="0" max="40">
+    <label class="onboard-label">שעת שינה (לאיפוס יומי)</label>
+    <input class="onboard-input" type="number" id="ob-sleep" placeholder="24" min="20" max="30">
+    <button class="onboard-start" onclick="startApp()">מתחילים</button>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      בית
+    </button>
+    <button class="nav-btn" onclick="showPage('journey')" id="nav-journey">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      המסע
+    </button>
+    <button class="nav-btn" onclick="showPage('stats')" id="nav-stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      נתונים
+    </button>
+    <button class="nav-btn" onclick="showPage('settings')" id="nav-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      הגדרות
+    </button>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div style="margin-bottom:14px;">
+      <div class="status-pill">
+        <span class="dot baseline" id="phase-dot"></span>
+        <span id="phase-text">טוען...</span>
+      </div>
+    </div>
+
+    <button class="baseline-skip" id="baseline-skip-btn" onclick="skipBaselineDay()">✓ סיים יום בייסליין ועבור הלאה</button>
+
+    <!-- BIG TIMER -->
+    <div class="big-timer-wrap">
+      <div class="big-timer-label" id="big-timer-label">מהעישון האחרון</div>
+      <div class="big-timer" id="big-timer">—</div>
+      <div class="big-timer-sub" id="big-timer-sub"></div>
+    </div>
+
+    <!-- TODAY SUMMARY -->
+    <div class="today-row">
+      <div class="today-pill cig" id="pill-cig">
+        <div class="today-pill-num" id="pill-cig-num">0</div>
+        <div class="today-pill-label">🚬 סיגריות</div>
+        <div class="today-pill-target" id="pill-cig-target">—</div>
+        <div class="prog-mini"><div class="prog-mini-fill cig" id="pill-cig-prog" style="width:0%"></div></div>
+      </div>
+      <div class="today-pill elec" id="pill-elec">
+        <div class="today-pill-num" id="pill-elec-num">0</div>
+        <div class="today-pill-label">⚡ אלקטרונית</div>
+        <div class="today-pill-target">חופשי</div>
+        <div class="prog-mini"><div class="prog-mini-fill elec" style="width:0%"></div></div>
+      </div>
+      <div class="today-pill weed" id="pill-weed">
+        <div class="today-pill-num" id="pill-weed-num">0</div>
+        <div class="today-pill-label">🌿 ג'וינטים</div>
+        <div class="today-pill-target" id="pill-weed-target">—</div>
+        <div class="prog-mini"><div class="prog-mini-fill weed" id="pill-weed-prog" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- PUFFS -->
+    <div class="puffs-card">
+      <div>
+        <div class="puffs-label">שאיפות היום</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="puffs-target-label"></div>
+      </div>
+      <div style="text-align:left;">
+        <div class="puffs-val" id="puffs-today">0</div>
+        <div class="puffs-saved" id="puffs-saved"></div>
+      </div>
+    </div>
+
+    <!-- LOG BUTTONS -->
+    <div class="log-area">
+      <button class="log-btn cig" onclick="askLog('cig', event)">
+        <span class="type-icon">🚬</span>
+        <span class="type-name">סיגריה</span>
+        <span class="type-since" id="cig-since">לחץ לרישום</span>
+      </button>
+      <button class="log-btn elec" onclick="askLog('elec', event)">
+        <span class="type-icon">⚡</span>
+        <span class="type-name">אלקטרונית</span>
+        <span class="type-since" id="elec-since">לחץ לרישום</span>
+      </button>
+      <button class="log-btn weed" onclick="askLog('weed', event)">
+        <span class="type-icon">🌿</span>
+        <span class="type-name">ג'וינט</span>
+        <span class="type-since" id="weed-since">לחץ לרישום</span>
+      </button>
+    </div>
+
+    <div class="undo-bar" id="undo-bar">
+      <span class="undo-text" id="undo-text">נרשם</span>
+      <button class="undo-btn" onclick="undoLast()">ביטול ↩</button>
+    </div>
+
+    <div class="streak-card">
+      <div class="streak-num" id="streak-num">0</div>
+      <div>
+        <div class="streak-info-title">ימים ברצף ביעד 🔥</div>
+        <div class="streak-info-sub" id="streak-sub">מצב מעקב</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNEY -->
+  <div class="page" id="page-journey">
+    <div class="page-title">המסע שלי</div>
+    <div class="page-subtitle">21 יום מבייסליין ליעד</div>
+    <div class="journey-progress-wrap">
+      <div class="journey-progress-label">
+        <span>יום <span id="j-day-num">1</span> מתוך 21</span>
+        <span id="j-pct">0%</span>
+      </div>
+      <div class="journey-prog"><div class="journey-prog-fill" id="j-prog-fill" style="width:0%"></div></div>
+      <div class="journey-days-label" id="j-days-left">עוד 21 יום ליעד</div>
+    </div>
+    <div class="phase-cards" id="phase-cards"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="page" id="page-stats">
+    <div class="page-title">נתונים</div>
+    <div class="page-subtitle" id="stats-since">מאז שהתחלת</div>
+
+    <div class="puffs-chart">
+      <div class="section-label">שאיפות יומיות — 7 ימים</div>
+      <div class="bars-wrap" style="position:relative;">
+        <div class="puffs-bars" id="puffs-bars"></div>
+        <div id="puffs-target-line-wrap"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--muted);">
+        <span>בייסליין: <span id="baseline-puffs-label">—</span></span>
+        <span>יעד: <span id="target-puffs-label">—</span></span>
+      </div>
+    </div>
+
+    <div class="week-chart">
+      <div class="section-label">יחידות — 7 ימים</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cig)"></div>סיגריות</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--elec)"></div>אלקטרונית</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--weed)"></div>ג'וינטים</div>
+      </div>
+      <div class="bars-wrap">
+        <div class="bars" id="week-bars"></div>
+        <div id="target-lines"></div>
+      </div>
+    </div>
+
+    <div class="insight-card" id="insight-card" style="display:none">
+      <div class="insight-title">השעות הכי פעילות</div>
+      <div id="insight-rows"></div>
+    </div>
+
+    <div class="stat-row"><span class="stat-row-label">שאיפות היום</span><span class="stat-row-val" id="stat-puffs-today">—</span></div>
+    <div class="stat-row"><span class="stat-row-label">שאיפות נחסכו היום</span><span class="stat-row-val" id="stat-puffs-saved" style="color:var(--success)">—</span></div>
+    <div class="stat-row"><span class="stat-row-label">סה"כ שאיפות נחסכו (מהתחלה)</span><span class="stat-row-val" id="stat-puffs-total-saved" style="color:var(--success)">—</span></div>
+    <div class="stat-row"><span class="stat-row-label">ממוצע שאיפות ליום (7 ימים)</span><span class="stat-row-val" id="stat-puffs-avg">—</span></div>
+    <div class="stat-row"><span class="stat-row-label">הפחתה לעומת בייסליין</span><span class="stat-row-val" id="stat-reduction">—</span></div>
+    <div class="stat-row"><span class="stat-row-label">ימי יעד מושגים (7 ימים)</span><span class="stat-row-val" id="stat-goal-days" style="color:var(--success)">—</span></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="page-title">הגדרות</div>
+    <div class="page-subtitle">התאמה אישית</div>
+    <div class="settings-section">
+      <div class="settings-section-title">בייסליין</div>
+      <div class="setting-row"><div><div class="setting-row-label">סיגריות ביום</div></div><input class="setting-input" type="number" id="s-cig-base" min="0" max="60" onchange="saveSettings()"></div>
+      <div class="setting-row"><div><div class="setting-row-label">ג'וינטים ביום</div></div><input class="setting-input" type="number" id="s-weed-base" min="0" max="40" onchange="saveSettings()"></div>
+      <div class="setting-row"><div><div class="setting-row-label">שאיפות ליחידה</div><div class="setting-row-sub">סיגריה / ג'וינט / אלקטרונית</div></div><input class="setting-input" type="number" id="s-puffs" min="5" max="50" onchange="saveSettings()"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">שעת איפוס יומי</div>
+      <div class="setting-row"><div><div class="setting-row-label">שעת שינה</div><div class="setting-row-sub">היום מתאפס בשעה זו</div></div><input class="setting-input" type="number" id="s-sleep" min="20" max="30" onchange="saveSettings()"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">אזור מסוכן</div>
+      <button class="reset-btn" onclick="resetApp()">איפוס כל הנתונים</button>
+    </div>
+  </div>
+</div>
+
+<!-- FRICTION OVERLAY -->
+<div class="friction-overlay" id="friction-overlay">
+  <div class="friction-sheet">
+    <div class="friction-icon" id="friction-icon">🚬</div>
+    <div class="friction-title" id="friction-title">רגע לפני</div>
+    <div class="friction-sub" id="friction-sub"></div>
+    <div class="friction-time" id="friction-time"></div>
+    <div class="friction-btns">
+      <button class="friction-yes" onclick="confirmLog()">כן, עישנתי</button>
+      <button class="friction-wait" onclick="closeFriction()">אחכה קצת 💪</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'smokeless_v4';
+const PUFFS_PER_UNIT = 20;
+
+const PLAN = [
+  { id:0, days:'1–2',   name:'בייסליין',       cig:null, weed:null, tip:'רק מעקב. אין יעד. מבינים דפוסים.' },
+  { id:1, days:'3–7',   name:'שלב א׳ — פתיחה', cig:3,    weed:8,   tip:'מתחילים לערבב אלקטרונית עם סיגריות. כל סיגריה שהחלפת — ניצחון.' },
+  { id:2, days:'8–12',  name:'שלב ב׳ — מעבר',  cig:2,    weed:6,   tip:'האלקטרונית הופכת לברירת המחדל. סיגריה היא כבר החריג.' },
+  { id:3, days:'13–17', name:'שלב ג׳ — כמעט',  cig:0,    weed:5,   tip:'אפס סיגריות. אלקטרונית בלבד. הגוף מתחיל להרגיש את ההבדל.' },
+  { id:4, days:'18–21', name:'יעד — שם אנחנו', cig:0,    weed:4,   tip:'3–4 ג\'וינטים ביום, בלי טבק. אפשר לחיות ככה. זה המקום.' },
+];
+
+let S = { startDate:null, cigBase:5, weedBase:11, puffsPerUnit:20, sleepHour:24, days:{}, streak:0, lastStreakCheck:null };
+let undoTimer=null, lastLog=null, pendingLog=null, timerInterval=null;
+
+function load() { try { const r=localStorage.getItem(KEY); if(r) S=JSON.parse(r); } catch(e){} }
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+function getDayKey(date) {
+  const d = date||new Date();
+  const h = d.getHours();
+  const sleepH = (S.sleepHour||24)%24;
+  if (sleepH>0 && h<sleepH) { const p=new Date(d); p.setDate(p.getDate()-1); return p.toISOString().slice(0,10); }
+  return d.toISOString().slice(0,10);
+}
+
+function todayData() {
+  const k=getDayKey();
+  if (!S.days[k]) S.days[k]={cig:0,elec:0,weed:0,cigLast:null,elecLast:null,weedLast:null,hours:{}};
+  if (!S.days[k].hours) S.days[k].hours={};
+  if (S.days[k].elec===undefined) S.days[k].elec=0;
+  return S.days[k];
+}
+
+function getDayNum() {
+  if (!S.startDate) return 1;
+  return Math.max(1, Math.floor((new Date()-new Date(S.startDate+'T12:00:00'))/86400000)+1);
+}
+
+function getCurrentPhase() {
+  const day=getDayNum();
+  if (day<=2) return PLAN[0];
+  if (day<=7) return PLAN[1];
+  if (day<=12) return PLAN[2];
+  if (day<=17) return PLAN[3];
+  return PLAN[4];
+}
+
+function getTargets() {
+  const phase=getCurrentPhase();
+  if (phase.id===0) return {phase:'baseline',cigTarget:null,weedTarget:null};
+  return {phase:'active',cigTarget:phase.cig,weedTarget:phase.weed};
+}
+
+function puffsPerUnit() { return S.puffsPerUnit||PUFFS_PER_UNIT; }
+
+function getTodayPuffs() {
+  const d=todayData();
+  return ((d.cig||0)+(d.elec||0)+(d.weed||0))*puffsPerUnit();
+}
+
+function getBaselinePuffs() {
+  return (S.cigBase+S.weedBase)*puffsPerUnit();
+}
+
+function getTargetPuffs() {
+  const t=getTargets();
+  if (t.phase==='baseline') return getBaselinePuffs();
+  return ((t.cigTarget||0)+(t.weedTarget||0))*puffsPerUnit();
+}
+
+function updateStreak() {
+  const today=getDayKey();
+  if (S.lastStreakCheck===today) return;
+  const t=getTargets();
+  if (t.phase!=='active') return;
+  let streak=0;
+  for (let i=1;i<=60;i++) {
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key=getDayKey(d);
+    const data=S.days[key];
+    if (!data||(data.cig===0&&data.weed===0)) break;
+    const dn=Math.max(1,getDayNum()-i);
+    if (dn<=2) break;
+    const ph=dn<=7?PLAN[1]:dn<=12?PLAN[2]:dn<=17?PLAN[3]:PLAN[4];
+    if (data.cig<=ph.cig&&data.weed<=ph.weed) streak++;
+    else break;
+  }
+  S.streak=streak; S.lastStreakCheck=today; save();
+}
+
+function formatElapsed(ms) {
+  if (!ms||ms<0) return null;
+  const m=Math.floor(ms/60000);
+  if (m<1) return 'פחות מדקה';
+  if (m<60) return m+' דק\'';
+  const h=Math.floor(m/60), rem=m%60;
+  return h+':'+String(rem).padStart(2,'0')+' ש\'';
+}
+
+function formatCountdown(ms) {
+  if (ms<=0) return null;
+  const m=Math.floor(ms/60000);
+  if (m<60) return m+' דק\'';
+  const h=Math.floor(m/60), rem=m%60;
+  return h+':'+String(rem).padStart(2,'0')+' ש\'';
+}
+
+// Returns the last smoke time across all types
+function getLastAny() {
+  const d=todayData();
+  const times=[d.cigLast,d.elecLast,d.weedLast].filter(Boolean);
+  return times.length ? Math.max(...times) : null;
+}
+
+function getHumanVoice(elapsedMs, nextMs, type) {
+  const t=getTargets();
+  const d=todayData();
+  if (t.phase==='baseline') return 'יום מעקב — רק רושם';
+
+  // Encouraging messages based on time elapsed
+  const m=elapsedMs?Math.floor(elapsedMs/60000):0;
+  if (!elapsedMs) return 'בוקר טוב. היום מתחיל עכשיו.';
+  if (m<30) return 'עכשיו זה מוקדם מדי.';
+  if (m<60) return 'עדיין לא עבר הרבה זמן.';
+  if (m>=60&&m<120) return 'שעה עברה. לא רע בכלל.';
+  if (m>=120) return 'שעתיים בלי לעשן. ממש טוב.';
+  return '';
+}
+
+// FRICTION - show before logging
+function askLog(type, event) {
+  pendingLog = { type, event };
+  const d=todayData();
+  const now=Date.now();
+  const lastAny=getLastAny();
+  const elapsedMs=lastAny?now-lastAny:null;
+  const elapsed=elapsedMs?formatElapsed(elapsedMs):null;
+
+  const icons={cig:'🚬',elec:'⚡',weed:'🌿'};
+  const names={cig:'סיגריה',elec:'אלקטרונית',weed:'ג\'וינט'};
+
+  document.getElementById('friction-icon').textContent=icons[type];
+  document.getElementById('friction-title').textContent='עישנת '+names[type]+'?';
+
+  const t=getTargets();
+  let sub='';
+  if (type==='cig'&&t.phase==='active'&&t.cigTarget===0) {
+    sub='יעד היום: אפס סיגריות. האלקטרונית תעשה את אותה עבודה.';
+  } else if (t.phase==='active') {
+    const target=type==='cig'?t.cigTarget:type==='weed'?t.weedTarget:null;
+    const count=type==='cig'?d.cig:type==='weed'?d.weed:d.elec;
+    if (target!==null) {
+      const left=Math.max(0,target-count);
+      sub=left>0?`נשארו לך עוד ${left} היום.`:'הגעת לגבול היעד היום.';
+    }
+  }
+  document.getElementById('friction-sub').textContent=sub;
+
+  const wakeMin=16*60;
+  const t2=getTargets();
+  const cigT=t2.cigTarget||S.cigBase;
+  const weedT=t2.weedTarget||S.weedBase;
+  const interval=Math.floor(wakeMin/(type==='weed'?weedT:cigT))*60000;
+  const last=d[type+'Last'];
+  let timeText='';
+  if (elapsed) timeText='מהאחרון: '+elapsed;
+  if (last&&interval) {
+    const nextMs=last+interval-now;
+    if (nextMs>0) timeText+=(timeText?' · ':' ')+'מומלץ בעוד '+formatCountdown(nextMs);
+  }
+  document.getElementById('friction-time').textContent=timeText;
+
+  document.getElementById('friction-overlay').classList.add('show');
+}
+
+function confirmLog() {
+  document.getElementById('friction-overlay').classList.remove('show');
+  if (!pendingLog) return;
+  const {type, event}=pendingLog;
+  pendingLog=null;
+  doLog(type, event);
+}
+
+function closeFriction() {
+  document.getElementById('friction-overlay').classList.remove('show');
+  pendingLog=null;
+  showToast('כל דקה שמחכה — זה ניצחון קטן 💪');
+}
+
+function doLog(type, event) {
+  const d=todayData();
+  const now=Date.now();
+  const hour=new Date().getHours();
+  d[type]++; d[type+'Last']=now;
+  if (!d.hours[hour]) d.hours[hour]={cig:0,elec:0,weed:0};
+  d.hours[hour][type]++;
+  lastLog={type,hour};
+  save(); render(); showUndoBar(type);
+
+  const t=getTargets();
+  if (type==='cig'&&t.phase==='active'&&t.cigTarget===0) { showToast('יעד: אפס סיגריות. אחת הלכה — אבל מחר מתחילים מחדש.'); return; }
+  if (t.phase==='active'&&type!=='elec') {
+    const target=type==='cig'?t.cigTarget:t.weedTarget;
+    const count=type==='cig'?d.cig:d.weed;
+    if (count>target) showToast('מעל היעד. מחר יום חדש.');
+    else if (count===target) showToast('הגבול. ממה שנשאר — אלקטרונית.');
+    else showToast('נרשם ✓');
+  } else { showToast('נרשם ✓'); }
+}
+
+function showUndoBar(type) {
+  clearTimeout(undoTimer);
+  const labels={cig:'🚬 סיגריה',elec:'⚡ אלקטרונית',weed:'🌿 ג\'וינט'};
+  document.getElementById('undo-text').textContent=labels[type]+' נרשם';
+  document.getElementById('undo-bar').classList.add('visible');
+  undoTimer=setTimeout(()=>{document.getElementById('undo-bar').classList.remove('visible');lastLog=null;},6000);
+}
+
+function undoLast() {
+  if (!lastLog) return;
+  clearTimeout(undoTimer);
+  const d=todayData();
+  const {type,hour}=lastLog;
+  if (d[type]>0) { d[type]--; if(d.hours[hour]&&d.hours[hour][type]>0) d.hours[hour][type]--; d[type+'Last']=null; }
+  lastLog=null;
+  document.getElementById('undo-bar').classList.remove('visible');
+  save(); render(); showToast('בוטל ✓');
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function ripple(e) {
+  const btn=e.currentTarget;
+  const r=document.createElement('span'); r.className='ripple';
+  const size=Math.max(btn.offsetWidth,btn.offsetHeight);
+  r.style.cssText=`width:${size}px;height:${size}px;right:${btn.offsetWidth/2-size/2}px;top:${btn.offsetHeight/2-size/2}px;`;
+  btn.appendChild(r); setTimeout(()=>r.remove(),600);
+}
+
+function renderBigTimer() {
+  const d=todayData();
+  const now=Date.now();
+  const lastAny=getLastAny();
+  const timerEl=document.getElementById('big-timer');
+  const subEl=document.getElementById('big-timer-sub');
+  const labelEl=document.getElementById('big-timer-label');
+  const t=getTargets();
+  const wakeMin=16*60;
+
+  if (!lastAny) {
+    timerEl.textContent='—';
+    timerEl.className='big-timer';
+    labelEl.textContent='עוד לא עישנת היום';
+    subEl.textContent='בוקר טוב. היום מתחיל עכשיו.';
+    return;
+  }
+
+  const elapsedMs=now-lastAny;
+  const elapsed=formatElapsed(elapsedMs);
+  labelEl.textContent='מהעישון האחרון';
+
+  // Compute recommended interval (based on total units per day)
+  const totalTarget=(t.cigTarget||S.cigBase)+(t.weedTarget||S.weedBase);
+  const intervalMs=Math.floor(wakeMin/totalTarget)*60000;
+  const nextMs=lastAny+intervalMs-now;
+
+  if (nextMs>0) {
+    timerEl.textContent=elapsed;
+    timerEl.className='big-timer good';
+    const next=formatCountdown(nextMs);
+    subEl.innerHTML=`הבא מומלץ בעוד <strong>${next}</strong>`;
+  } else {
+    timerEl.textContent=elapsed;
+    const overMin=Math.abs(Math.floor(nextMs/60000));
+    if (overMin<20) {
+      timerEl.className='big-timer warn';
+      subEl.innerHTML=`<strong>מגיע לך</strong> — עבר הזמן המומלץ`;
+    } else {
+      timerEl.className='big-timer good';
+      subEl.innerHTML=`<strong>מרשים</strong> — ${elapsed} בלי לעשן`;
+    }
+  }
+}
+
+function render() {
+  updateStreak();
+  const d=todayData();
+  const t=getTargets();
+  const phase=getCurrentPhase();
+  const now=Date.now();
+
+  // Status pill
+  const phaseTextEl=document.getElementById('phase-text');
+  const phaseDotEl=document.getElementById('phase-dot');
+  const skipBtn=document.getElementById('baseline-skip-btn');
+  if (t.phase==='baseline') {
+    phaseTextEl.innerHTML=`<strong>בייסליין</strong> — יום ${getDayNum()} מתוך 2`;
+    phaseDotEl.className='dot baseline';
+    skipBtn.classList.add('visible');
+    document.getElementById('streak-sub').textContent='מתחיל ביום 3';
+  } else {
+    phaseTextEl.innerHTML=`<strong>${phase.name}</strong> — ימים ${phase.days}`;
+    phaseDotEl.className='dot on';
+    skipBtn.classList.remove('visible');
+    document.getElementById('streak-sub').textContent='ימים רצופים שעמדת ביעד';
+  }
+
+  renderBigTimer();
+
+  // Since labels
+  ['cig','elec','weed'].forEach(type=>{
+    const el=document.getElementById(type+'-since');
+    if (d[type+'Last']) el.textContent='לפני '+formatElapsed(now-d[type+'Last']);
+    else el.textContent='לחץ לרישום';
+  });
+
+  // Today pills
+  document.getElementById('pill-cig-num').textContent=d.cig||0;
+  document.getElementById('pill-elec-num').textContent=d.elec||0;
+  document.getElementById('pill-weed-num').textContent=d.weed||0;
+
+  function updatePill(type, target) {
+    const pill=document.getElementById('pill-'+type);
+    const prog=document.getElementById('pill-'+type+'-prog');
+    const tgt=document.getElementById('pill-'+type+'-target');
+    const count=d[type]||0;
+    if (type==='elec'||target===null||t.phase==='baseline') {
+      pill.className='today-pill '+type;
+      if(prog) { prog.style.width='0%'; prog.className='prog-mini-fill '+type; }
+      if(tgt) tgt.textContent=t.phase==='baseline'?'מעקב':'חופשי';
+      return;
+    }
+    if (target===0) {
+      pill.className='today-pill '+(count>0?'goal-over':type);
+      if(tgt) tgt.textContent='יעד: אפס';
+      if(prog) { prog.style.width=count>0?'100%':'0%'; prog.className='prog-mini-fill '+(count>0?'over':type); }
+    } else {
+      const pct=Math.min(100,Math.round(count/target*100));
+      const over=count>target, ok=count===target;
+      pill.className='today-pill '+type+(over?' goal-over':ok?' goal-ok':'');
+      if(tgt) tgt.textContent=`יעד: ${target}`;
+      if(prog) { prog.style.width=pct+'%'; prog.className='prog-mini-fill '+(over?'over':ok?'ok':type); }
+    }
+  }
+  updatePill('cig', t.cigTarget);
+  updatePill('elec', null);
+  updatePill('weed', t.weedTarget);
+
+  // Puffs
+  const ppu=puffsPerUnit();
+  const todayPuffs=getTodayPuffs();
+  const baselinePuffs=getBaselinePuffs();
+  const targetPuffs=getTargetPuffs();
+  const savedToday=Math.max(0,baselinePuffs-todayPuffs);
+  document.getElementById('puffs-today').textContent=todayPuffs;
+  document.getElementById('puffs-saved').textContent=savedToday>0?'חסכת '+savedToday+' שאיפות':'';
+  document.getElementById('puffs-target-label').textContent=t.phase==='active'?`יעד: ${targetPuffs} שאיפות`:'מצב מעקב';
+
+  document.getElementById('streak-num').textContent=S.streak;
+  renderJourney();
+  renderPuffsChart();
+  renderChart();
+  renderStats();
+  renderInsights();
+}
+
+function renderJourney() {
+  const day=Math.min(getDayNum(),21);
+  const pct=Math.round(day/21*100);
+  document.getElementById('j-day-num').textContent=day;
+  document.getElementById('j-pct').textContent=pct+'%';
+  document.getElementById('j-prog-fill').style.width=pct+'%';
+  const left=Math.max(0,21-day);
+  document.getElementById('j-days-left').textContent=left===0?'🎉 הגעת ליעד!':`עוד ${left} יום${left===1?'':'ים'} ליעד`;
+
+  const phase=getCurrentPhase();
+  const container=document.getElementById('phase-cards');
+  container.innerHTML='';
+  PLAN.forEach(p=>{
+    const isCurrent=p.id===phase.id, isPast=p.id<phase.id;
+    const card=document.createElement('div');
+    card.className='phase-card '+(isPast?'completed':isCurrent?'current':'upcoming');
+    const ppu=puffsPerUnit();
+    const totalPuffs=p.cig!==null&&p.weed!==null?(p.cig+p.weed)*ppu:null;
+    const targets=[];
+    if (p.cig!==null) targets.push(`<span class="phase-target-pill cig-pill">🚬 ${p.cig===0?'אפס':p.cig}</span>`);
+    targets.push(`<span class="phase-target-pill elec-pill">⚡ חופשי</span>`);
+    if (p.weed!==null) targets.push(`<span class="phase-target-pill weed-pill">🌿 ${p.weed}</span>`);
+    if (totalPuffs!==null) targets.push(`<span class="phase-target-pill" style="background:#1a1a2e;color:#8888cc;">${totalPuffs} שאיפות</span>`);
+    const statusText=isPast?'הושלם ✓':isCurrent?'עכשיו':'בקרוב';
+    const statusClass=isPast?'done':isCurrent?'now':'next';
+    card.innerHTML=`${isCurrent?'<div class="current-indicator"></div>':''}<div class="phase-card-header"><div><div class="phase-card-name">${p.name}</div><div class="phase-card-days">ימים ${p.days}</div></div><span class="phase-status ${statusClass}">${statusText}</span></div><div class="phase-targets">${targets.join('')}</div><div class="phase-card-tip">${p.tip}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function renderPuffsChart() {
+  const container=document.getElementById('puffs-bars');
+  const lineWrap=document.getElementById('puffs-target-line-wrap');
+  const days=[];
+  for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push(getDayKey(d)); }
+  const dayNames=['א','ב','ג','ד','ה','ו','ש'];
+  const today=getDayKey();
+  const ppu=puffsPerUnit();
+  const targetPuffs=getTargetPuffs();
+  const baselinePuffs=getBaselinePuffs();
+  const allPuffs=days.map(k=>{ const data=S.days[k]||{cig:0,elec:0,weed:0}; return ((data.cig||0)+(data.elec||0)+(data.weed||0))*ppu; });
+  const maxVal=Math.max(...allPuffs,baselinePuffs,1);
+  const chartH=60;
+
+  document.getElementById('baseline-puffs-label').textContent=baselinePuffs;
+  document.getElementById('target-puffs-label').textContent=targetPuffs;
+
+  container.innerHTML='';
+  days.forEach((k,i)=>{
+    const puffs=allPuffs[i];
+    const col=document.createElement('div'); col.className='puffs-bar-col';
+    const bar=document.createElement('div');
+    const isToday=k===today;
+    const isOver=puffs>targetPuffs;
+    bar.className='puffs-bar'+(isToday?' today-bar':'')+(isOver?' over-bar':'');
+    bar.style.height=Math.max(2,Math.round(puffs/maxVal*chartH))+'px';
+    const dow=new Date(k+'T12:00:00').getDay();
+    const label=document.createElement('div'); label.className='bar-day'+(isToday?' today':''); label.textContent=isToday?'היום':dayNames[dow];
+    col.appendChild(bar); col.appendChild(label);
+    container.appendChild(col);
+  });
+
+  // Target line
+  const t=getTargets();
+  lineWrap.innerHTML='';
+  lineWrap.style.cssText='';
+  if (t.phase==='active') {
+    const y=Math.round(targetPuffs/maxVal*chartH);
+    lineWrap.innerHTML=`<div style="position:absolute;bottom:${y+14}px;left:0;right:0;height:1px;background:var(--success);opacity:0.5;"></div>`;
+    lineWrap.style.cssText='position:absolute;inset:0;pointer-events:none;';
+    container.parentElement.style.position='relative';
+  }
+}
+
+function renderChart() {
+  const container=document.getElementById('week-bars');
+  const linesContainer=document.getElementById('target-lines');
+  const days=[];
+  for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push(getDayKey(d)); }
+  const dayNames=['א','ב','ג','ד','ה','ו','ש'];
+  const today=getDayKey();
+  const t=getTargets();
+  const allVals=days.flatMap(k=>[(S.days[k]||{}).cig||0,(S.days[k]||{}).elec||0,(S.days[k]||{}).weed||0]);
+  if(t.phase==='active'){if(t.cigTarget) allVals.push(t.cigTarget);if(t.weedTarget) allVals.push(t.weedTarget);}
+  const maxVal=Math.max(...allVals,1);
+  const chartH=76;
+  container.innerHTML='';
+  days.forEach(k=>{
+    const data=S.days[k]||{cig:0,elec:0,weed:0};
+    const col=document.createElement('div'); col.className='bar-col';
+    const trio=document.createElement('div'); trio.className='bar-trio';
+    ['cig','elec','weed'].forEach(type=>{
+      const b=document.createElement('div'); b.className='bar '+type+'-bar';
+      b.style.height=Math.max(2,Math.round((data[type]||0)/maxVal*chartH))+'px';
+      trio.appendChild(b);
+    });
+    const dow=new Date(k+'T12:00:00').getDay();
+    const label=document.createElement('div'); label.className='bar-day'+(k===today?' today':'');
+    label.textContent=k===today?'היום':dayNames[dow];
+    col.appendChild(trio); col.appendChild(label);
+    container.appendChild(col);
+  });
+  linesContainer.innerHTML=''; linesContainer.style.cssText='';
+  if (t.phase==='active') {
+    const lines=[];
+    if(t.cigTarget>0){const y=Math.round(t.cigTarget/maxVal*chartH);lines.push(`<div style="position:absolute;bottom:${y+14}px;left:0;right:0;height:1px;background:var(--cig);opacity:0.35;"></div>`);}
+    if(t.weedTarget>0){const y=Math.round(t.weedTarget/maxVal*chartH);lines.push(`<div style="position:absolute;bottom:${y+14}px;left:0;right:0;height:1px;background:var(--weed);opacity:0.35;"></div>`);}
+    if(lines.length){linesContainer.innerHTML=lines.join('');linesContainer.style.cssText='position:absolute;inset:0;pointer-events:none;';container.parentElement.style.position='relative';}
+  }
+}
+
+function renderStats() {
+  const days=[];
+  for (let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(getDayKey(d));}
+  let cigTotal=0,elecTotal=0,weedTotal=0,goalDays=0,puffsTotal=0;
+  const t=getTargets();
+  const ppu=puffsPerUnit();
+  days.forEach((k,i)=>{
+    const data=S.days[k]||{cig:0,elec:0,weed:0};
+    cigTotal+=data.cig||0;elecTotal+=data.elec||0;weedTotal+=data.weed||0;
+    puffsTotal+=((data.cig||0)+(data.elec||0)+(data.weed||0))*ppu;
+    if(t.phase==='active'&&(data.cig>0||data.weed>0)){
+      const dn=Math.max(1,getDayNum()-(6-i));
+      if(dn>2){const ph=dn<=7?PLAN[1]:dn<=12?PLAN[2]:dn<=17?PLAN[3]:PLAN[4];if(data.cig<=ph.cig&&data.weed<=ph.weed)goalDays++;}
+    }
+  });
+  const active=days.filter(k=>S.days[k]&&(S.days[k].cig>0||S.days[k].weed>0)).length||1;
+  const baselinePuffs=getBaselinePuffs();
+  const todayPuffs=getTodayPuffs();
+  const puffsAvg=Math.round(puffsTotal/active);
+  const savedToday=Math.max(0,baselinePuffs-todayPuffs);
+  const totalSaved=Math.max(0,baselinePuffs*active-puffsTotal);
+
+  document.getElementById('stat-puffs-today').textContent=todayPuffs;
+  document.getElementById('stat-puffs-saved').textContent=savedToday>0?'+'+savedToday:'0';
+  document.getElementById('stat-puffs-total-saved').textContent=totalSaved>0?'+'+totalSaved:'0';
+  document.getElementById('stat-puffs-avg').textContent=puffsAvg;
+  document.getElementById('stat-goal-days').textContent=t.phase==='active'?goalDays+' מתוך 7':'מצב מעקב';
+
+  const puffsRed=Math.round((1-puffsAvg/baselinePuffs)*100);
+  const el=document.getElementById('stat-reduction');
+  if(active>=2&&puffsRed>0){el.textContent=puffsRed+'% פחות שאיפות';el.style.color='var(--success)';}
+  else{el.textContent='עדיין מוקדם';el.style.color='var(--muted)';}
+
+  if(S.startDate) document.getElementById('stats-since').textContent='מאז '+new Date(S.startDate+'T12:00:00').toLocaleDateString('he-IL');
+}
+
+function renderInsights() {
+  const hourMap={};
+  Object.values(S.days).forEach(day=>{
+    if(!day.hours) return;
+    Object.entries(day.hours).forEach(([h,c])=>{
+      if(!hourMap[h]) hourMap[h]=0;
+      hourMap[h]+=(c.cig||0)+(c.weed||0);
+    });
+  });
+  const entries=Object.entries(hourMap).map(([h,c])=>({h:parseInt(h),c})).sort((a,b)=>b.c-a.c);
+  if(entries.length<2){document.getElementById('insight-card').style.display='none';return;}
+  document.getElementById('insight-card').style.display='block';
+  const top=entries.slice(0,4);
+  const maxC=top[0].c;
+  document.getElementById('insight-rows').innerHTML=top.map(({h,c})=>
+    `<div class="insight-row"><span class="insight-hour">${h}:00–${h+1}:00</span><div class="insight-bar-wrap"><div class="insight-bar-fill" style="width:${Math.round(c/maxC*100)}%"></div></div><span class="insight-count">${c}</span></div>`
+  ).join('');
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+
+function startApp() {
+  S.cigBase=parseInt(document.getElementById('ob-cig').value)||5;
+  S.weedBase=parseInt(document.getElementById('ob-weed').value)||11;
+  S.sleepHour=parseInt(document.getElementById('ob-sleep').value)||24;
+  S.puffsPerUnit=20;
+  S.startDate=new Date().toISOString().slice(0,10);
+  save();
+  document.getElementById('onboard').style.display='none';
+  document.getElementById('app').style.display='flex';
+  loadSettings(); render();
+  startTimer();
+}
+
+function loadSettings() {
+  document.getElementById('s-cig-base').value=S.cigBase;
+  document.getElementById('s-weed-base').value=S.weedBase;
+  document.getElementById('s-puffs').value=S.puffsPerUnit||20;
+  document.getElementById('s-sleep').value=S.sleepHour||24;
+}
+
+function saveSettings() {
+  S.cigBase=parseInt(document.getElementById('s-cig-base').value)||S.cigBase;
+  S.weedBase=parseInt(document.getElementById('s-weed-base').value)||S.weedBase;
+  S.puffsPerUnit=parseInt(document.getElementById('s-puffs').value)||20;
+  S.sleepHour=parseInt(document.getElementById('s-sleep').value)||24;
+  save(); render(); showToast('נשמר ✓');
+}
+
+function skipBaselineDay() {
+  if(!S.startDate) return;
+  const start=new Date(S.startDate+'T12:00:00');
+  start.setDate(start.getDate()-1);
+  S.startDate=start.toISOString().slice(0,10);
+  save(); render(); showToast('יום בייסליין הושלם ✓');
+}
+
+function resetApp() {
+  if(!confirm('למחוק את כל הנתונים?')) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{ renderBigTimer(); }, 30000);
+}
+
+load();
+if(!S.startDate){
+  document.getElementById('onboard').style.display='flex';
+  document.getElementById('app').style.display='none';
+} else {
+  document.getElementById('onboard').style.display='none';
+  document.getElementById('app').style.display='flex';
+  loadSettings(); render(); startTimer();
+}
+</script>
+</body>
+</html>
